@@ -6,13 +6,15 @@
 ## Overview
 
 This project allows people to check their membership status in a NationBuilder system. Built for a use case for BikeEasy but could be adapated for other orgs using nation builder. You can see it live at [BikeEasy](https://bikeeasy.org/check-your-membership/).
-Users can enter their details to verify if they are currently a member. The app is designed to be simple, user-friendly, and is automatically deployed to Vercel for easy access.
+Users can enter their details to verify if they are currently a member. The app is designed to be simple, user-friendly, and is deployed to Coolify.
 
 ## Deployment
 
 The project is continuously deployed and live at:
 
-**[https://vercel.com/adamdavies1915s-projects/v0-nation-builder-app](https://vercel.com/adamdavies1915s-projects/v0-nation-builder-app)**
+**[https://membership.cargobay.dev](https://membership.cargobay.dev)**
+
+Coolify deploys `main` using `docker-compose.yaml`; the former `dockerize` branch is merged into `main`.
 
 ## Running Locally
 
@@ -44,4 +46,58 @@ To run the project locally:
 
 ## Development
 
-This project is built with [Next.js](https://nextjs.org/) and [v0.dev](https://v0.dev). Changes pushed to the repository are automatically deployed to Vercel.
+This project is built with [Next.js](https://nextjs.org/) and [v0.dev](https://v0.dev). Production deployment uses the `main` branch in Coolify.
+
+## WalletWallet preview
+
+The active-membership result includes a Wallet and print/PDF preview for explicitly
+allowed test members. It is off unless all three settings are present in `.env.local`
+(or the deployment's server environment):
+
+- `WALLETWALLET_API_KEY`: WalletWallet API key. Never use a `NEXT_PUBLIC_` prefix.
+- `WALLET_TEST_EMAILS`: comma-separated active member emails.
+- `WALLET_PREVIEW_CODE`: private tester code, at least 16 characters.
+
+The existing NationBuilder OAuth configuration and SQLite token database must also
+work. Wallet records share `DATABASE_PATH` (default `data/tokens.db`), using a separate
+`wallet_records` table in the existing persistent Docker volume. Restart the server after changing
+configuration. Check a listed member, enter the preview code, prepare the card, then
+open **Add to Wallet**. The hosted page supports iPhone, Android, and desktop QR
+handoff. Printing uses the browser's print dialog, including Save as PDF.
+
+Only free-tier pass fields are used: text, a preset color, and membership expiration.
+No custom images or paid template features are requested. A card has no verification
+barcode yet. Printing is a snapshot; it does not validate later membership status.
+
+Issuance rechecks NationBuilder on the server. SQLite stores one pass per normalized
+email (`wallet:pass:<sha256-email>`), reuses unchanged cards, and updates that pass
+when a tester prepares it again after membership details change. The authenticated `POST /api/wallet/sync` endpoint refreshes issued cards from
+NationBuilder: cancellations mark the existing card inactive/expired, and renewals
+restore the same card. Run it daily using a Coolify scheduled task. Set
+`WALLET_SYNC_SECRET` to a random secret of at least 32 characters and supply it as a
+Bearer token. Only changed cards use provider update quota; failed lookups leave cards
+unchanged for retry. Wallet refreshes depend on device connectivity. Membership date-only expirations are treated
+as end-of-day in America/Chicago.
+
+A durable `pending` record prevents accidental duplicate creation after a timeout or
+server failure. If a test gets stuck, inspect WalletWallet Pass Manager first. Recover
+the issued pass if one exists; do not blindly delete the database reservation and retry,
+which can issue another pass. Definitive 400/401/403/429 rejections release reservations.
+Do not share real member install URLs publicly: they grant access to the card.
+
+This is a restricted preview, not public issuance: the shared code plus allowlist is
+for organizers/testers only. Before the party rollout, add member email verification,
+confirm provider plan eligibility, and test physical iPhone/Android saves.
+
+"Member since" is the earliest valid `started_at` across all recorded memberships,
+including expired annual memberships before a sustaining plan. Pagination is followed
+until complete; missing history is not guessed. Sustaining cards without a NationBuilder
+expiration remain ongoing and rely on the scheduled status sync for cancellations.
+
+Validation: `node tests/wallet.test.cjs` exercises access restrictions, expired members,
+reuse, updates, concurrent creation, ambiguous timeouts, quotas, provider URL validation,
+and daylight-saving expiration handling. It mocks external services and issues no cards.
+
+Coolify scheduled task: `node /app/scripts/sync-wallets.mjs`, container `app`,
+frequency `0 8 * * *` (server timezone), timeout 3600 seconds. Run once manually
+before enabling the schedule. The sync's response contains counts only, not member data.

@@ -24,6 +24,7 @@ export function MembershipChecker() {
   const [result, setResult] = useState<any>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [checkedEmail, setCheckedEmail] = useState("")
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -43,6 +44,7 @@ export function MembershipChecker() {
       if (response.error) {
         setError(response.error)
       } else {
+        setCheckedEmail(data.email.trim())
         setResult(response)
       }
     } catch (err) {
@@ -114,7 +116,7 @@ export function MembershipChecker() {
           </Alert>
         )}
 
-        {result && <MembershipResult result={result} className="mt-6" />}
+        {result && <MembershipResult result={result} email={checkedEmail} className="mt-6" />}
       </CardContent>
     </Card>
   )

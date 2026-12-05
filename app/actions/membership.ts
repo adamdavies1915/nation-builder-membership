@@ -2,6 +2,8 @@
 
 import { z } from "zod"
 import { getAccessToken } from "../lib/token-manager"
+import { walletPreviewEnabled } from "../lib/wallet"
+import { loadMembershipHistory, earliestMembershipStart } from "../lib/membership-history"
 
 // Membership tokens are obtained via the OAuth flow (see token-manager) and
 // stored in SQLite — no static API token env var is required here.
@@ -108,32 +110,11 @@ export async function checkMembership(email: string) {
     const emailOptIn = signup.attributes.email_opt_in ?? false
     const mobileOptIn = signup.attributes.mobile_opt_in ?? false
 
-    // Now fetch membership data for this signup
-    const membershipResponse = await fetch(
-      `${BASE_URL}/memberships?filter[signup_id]=${signupId}`,
-      {
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${API_TOKEN}`,
-        },
-        cache: "no-store",
-      }
-    )
+    // Include historical annual memberships when calculating "member since".
+    const memberships = await loadMembershipHistory(signupId, API_TOKEN)
+    const activeMembership = memberships.find(m => m.attributes.status === "active")
+    const memberSince = earliestMembershipStart(memberships)
 
-    if (!membershipResponse.ok) {
-      const errorData = await membershipResponse.json().catch(() => ({}))
-      console.error("Nation Builder API error:", errorData)
-      return {
-        error: `API error: ${membershipResponse.status} ${membershipResponse.statusText}`,
-      }
-    }
-
-    const membershipData = await membershipResponse.json()
-    
-    // Find active membership if it exists
-    const activeMembership = membershipData.data.find(m => m.attributes.status === "active")
-    
     // Get name from signup data
     const firstName = signup.attributes.first_name || ""
     const lastName = signup.attributes.last_name || ""
@@ -149,12 +130,13 @@ export async function checkMembership(email: string) {
       return {
         found: true,
         isMember: true,
+        walletPreview: walletPreviewEnabled(email),
         name: fullName,
         membershipStatus: "active",
         membershipType: membershipType,
         membershipTypeId: membershipTypeId,
         membershipExpires: activeMembership.attributes.expires_on,
-        membershipStarted: activeMembership.attributes.started_at,
+        membershipStarted: memberSince,
         // Email subscription status
         emailOptIn: emailOptIn,
         mobileOptIn: mobileOptIn,

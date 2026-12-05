@@ -1,5 +1,6 @@
 import { CheckCircle, XCircle, AlertCircle, UserCheck, Mail, MailX } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { MembershipCard } from "@/components/membership-card"
 
 interface MembershipResultProps {
   result: {
@@ -11,11 +12,14 @@ interface MembershipResultProps {
     name?: string
     emailOptIn?: boolean
     mobileOptIn?: boolean
+    walletPreview?: boolean
+    membershipStarted?: string | null
   }
+  email?: string
   className?: string
 }
 
-export function MembershipResult({ result, className }: MembershipResultProps) {
+export function MembershipResult({ result, email, className }: MembershipResultProps) {
   if (!result.found) {
     return (
       <div className={cn("p-6 border-2 rounded-lg bg-amber-50 border-amber-200", className)}>
@@ -175,6 +179,9 @@ export function MembershipResult({ result, className }: MembershipResultProps) {
               )}
             </div>
             
+            {result.walletPreview && email && (
+              <MembershipCard email={email} name={result.name} expires={result.membershipExpires} membershipType={result.membershipType} since={result.membershipStarted} />
+            )}
             <div className="bg-white/70 rounded-md p-3 border border-bike-green/20 mt-4">
               <p className="font-body text-xs text-bike-green-dark leading-relaxed">
                 {result.emailOptIn ? (

@@ -42,6 +42,7 @@ RUN adduser --system --uid 1001 nextjs
 RUN apk add --no-cache python3 make g++
 
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/scripts ./scripts
 
 # Set the correct permission for prerender cache
 RUN mkdir .next
