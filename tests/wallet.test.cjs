@@ -70,3 +70,15 @@ test('sustaining cards preserve earliest member-since and omit annual expiration
  const s=setup();const body=s.passBody({name:'Member',membershipType:'Sustaining Membership',membershipStarted:'2021-01-15T00:00:00Z',membershipExpires:null});
  assert.equal(body.expirationDate,undefined);assert.equal(body.secondaryFields[0].value,'Sustaining Membership');assert.equal(body.secondaryFields[1].value,'Jan 2021');
 });
+test('direct install URLs are returned on creation and reuse without extra provider calls',async()=>{
+  let calls=0;const s=setup(async()=>{calls++;return success()});
+  for(let i=0;i<2;i++) {
+    const result=await s.getWalletPass('member@example.com',async()=>member);
+    assert.equal(result.appleUrl,'https://api.walletwallet.dev/p/sample/apple.pkpass');
+    assert.equal(result.googleUrl,'https://api.walletwallet.dev/api/passes/sample/google');
+  }
+  assert.equal(calls,1);
+  assert.equal(s.passBody(member).colorPreset,'purple');
+  assert.equal(s.passBody(member).color,undefined);
+  assert.equal(s.passBody(member).logoURL,undefined);
+});

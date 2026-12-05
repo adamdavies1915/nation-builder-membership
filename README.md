@@ -61,7 +61,10 @@ The existing NationBuilder OAuth configuration and SQLite token database must al
 work. Wallet records share `DATABASE_PATH` (default `data/tokens.db`), using a separate
 `wallet_records` table in the existing persistent Docker volume. Restart the server after changing
 configuration. Check a listed member, prepare the card, then
-open **Add to Wallet**. The hosted page supports iPhone, Android, and desktop QR
+choose **Add to Apple Wallet** or **Add to Google Wallet** directly in the checker.
+Apple downloads the current signed `.pkpass`; Google redirects to its save screen.
+Both URLs are derived from the stored serial, so existing cards need no migration and
+downloads do not issue new passes. **Save on another device** retains the hosted QR
 handoff. Printing uses the browser's print dialog, including Save as PDF.
 
 Only free-tier pass fields are used: text, a preset color, and membership expiration.
@@ -101,3 +104,9 @@ The `wallet-sync` Compose service has no public port and starts checking one min
 after container startup, then daily (hourly retries on failures). It runs only when
 `WALLET_SYNC_SECRET` is configured. To run manually inside the app container, use
 `node /app/scripts/sync-wallets.mjs`. Responses/logs contain counts only, not member data.
+
+The printed card follows the supplied June 2020 visual standards (page 31): 3½ × 2
+inches, purple logo band, original reversed logo, Montserrat labels and Georgia text,
+with a matching back. Print at actual size. The screen previews the printable front;
+Wallet uses a purple preset and native layout under the free plan. Asset provenance
+and printing limitations are in `public/brand/README.md`.

@@ -179,9 +179,6 @@ export function MembershipResult({ result, email, className }: MembershipResultP
               )}
             </div>
             
-            {result.walletPreview && email && (
-              <MembershipCard email={email} name={result.name} expires={result.membershipExpires} membershipType={result.membershipType} since={result.membershipStarted} />
-            )}
             <div className="bg-white/70 rounded-md p-3 border border-bike-green/20 mt-4">
               <p className="font-body text-xs text-bike-green-dark leading-relaxed">
                 {result.emailOptIn ? (
@@ -200,6 +197,9 @@ export function MembershipResult({ result, email, className }: MembershipResultP
           </div>
         </div>
       </div>
+      {result.walletPreview && email && (
+        <MembershipCard email={email} name={result.name} expires={result.membershipExpires} membershipType={result.membershipType} since={result.membershipStarted} />
+      )}
     </div>
   )
 }

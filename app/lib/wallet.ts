@@ -36,7 +36,7 @@ export function passBody(member: WalletMember) {
     logoText: "Bike Easy",
     organizationName: "Bike Easy",
     description: "Bike Easy membership card",
-    colorPreset: "blue",
+    colorPreset: "purple",
     primaryFields: [{ label: "MEMBER", value: member.name?.trim() || "Bike Easy member" }],
     secondaryFields: [
       { label: "MEMBERSHIP", value: member.membershipType || "Active membership" },
@@ -45,12 +45,21 @@ export function passBody(member: WalletMember) {
         : []),
     ],
     ...(expirationDate ? { expirationDate, headerFields: [{ label: "EXPIRES", value: member.membershipExpires!.slice(0, 10) }] } : {}),
-    backFields: [{ label: "Membership", value: "Thank you for supporting Bike Easy. Questions? info@bikeeasy.org" }],
+    backFields: [{ label: "Membership", value: "Bike Easy relies on your support to make bicycling easy, safe, and fun for everyone in Greater New Orleans. Visit bikeeasy.org for more information. Questions? info@bikeeasy.org" }],
     sharingProhibited: true,
   }
 }
 
 export type PassRecord = { state: "ready"; serial: string; url: string; bodyHash: string; email: string } | { state: "pending" }
+
+export function walletLinks(serial: string, url: string) {
+  const id = encodeURIComponent(serial)
+  return {
+    url,
+    appleUrl: `https://api.walletwallet.dev/p/${id}/apple.pkpass`,
+    googleUrl: `https://api.walletwallet.dev/api/passes/${id}/google`,
+  }
+}
 
 export async function getWalletPass(email: string, lookup: () => Promise<any>) {
   const unavailable = { error: "Wallet preview is not available for these details. Please contact the organizer." }
@@ -70,7 +79,7 @@ export async function getWalletPass(email: string, lookup: () => Promise<any>) {
   const key = `wallet:pass:${id}`
   const record = await store.get<PassRecord>(key)
   if (record?.state === "pending") return { error: "Your card is being prepared or needs review. Please contact the organizer before trying again." }
-  if (record?.state === "ready" && record.bodyHash === bodyHash) return { url: record.url }
+  if (record?.state === "ready" && record.bodyHash === bodyHash) return walletLinks(record.serial, record.url)
   if (!record) {
     // A durable reservation prevents duplicate charges after double clicks, timeouts, or server restarts.
     const reserved = await store.set(key, { state: "pending" }, { nx: true })
@@ -95,5 +104,5 @@ export async function getWalletPass(email: string, lookup: () => Promise<any>) {
   const parsed = new URL(url)
   if (parsed.protocol !== "https:" || !["pass.walletwallet.dev", "www.walletwallet.dev", "walletwallet.dev"].includes(parsed.hostname) || !parsed.pathname.startsWith("/p/") || parsed.username || parsed.password) throw new Error("Invalid wallet link")
   await store.set(key, { state: "ready", serial, url, bodyHash, email: email.trim().toLowerCase() })
-  return { url }
+  return walletLinks(serial, url)
 }
