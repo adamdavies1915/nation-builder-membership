@@ -38,6 +38,40 @@ services:
       - traefik.http.services.membership.loadbalancer.server.port=3000
       - traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https
 
+  wallet-sync:
+    image: node:20-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      - WALLET_SYNC_SECRET=${WALLET_SYNC_SECRET:-}
+    command:
+      - node
+      - --input-type=module
+      - -e
+      - |
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+        await sleep(60000);
+        while (true) {
+          let retry = false;
+          if (process.env.WALLET_SYNC_SECRET) {
+            try {
+              const response = await fetch('http://app:3000/api/wallet/sync', {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + process.env.WALLET_SYNC_SECRET },
+                signal: AbortSignal.timeout(3300000),
+              });
+              if (!response.ok) throw new Error('HTTP ' + response.status);
+              const result = await response.json();
+              console.log(JSON.stringify(result));
+              retry = result.failed > 0 || result.busy === true;
+            } catch { console.error('Wallet sync failed; retrying in one hour'); retry = true; }
+          }
+          await sleep(retry ? 3600000 : 86400000);
+        }
+    networks:
+      - default
+
 volumes:
   sqlite-data:
 

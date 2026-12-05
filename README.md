@@ -73,7 +73,7 @@ Issuance rechecks NationBuilder on the server. SQLite stores one pass per normal
 email (`wallet:pass:<sha256-email>`), reuses unchanged cards, and updates that pass
 when a tester prepares it again after membership details change. The authenticated `POST /api/wallet/sync` endpoint refreshes issued cards from
 NationBuilder: cancellations mark the existing card inactive/expired, and renewals
-restore the same card. Run it daily using a Coolify scheduled task. Set
+restore the same card. The private `wallet-sync` Compose service runs it daily and retries failures hourly. Set
 `WALLET_SYNC_SECRET` to a random secret of at least 32 characters and supply it as a
 Bearer token. Only changed cards use provider update quota; failed lookups leave cards
 unchanged for retry. Wallet refreshes depend on device connectivity. Membership date-only expirations are treated
@@ -98,6 +98,7 @@ Validation: `node tests/wallet.test.cjs` exercises access restrictions, expired 
 reuse, updates, concurrent creation, ambiguous timeouts, quotas, provider URL validation,
 and daylight-saving expiration handling. It mocks external services and issues no cards.
 
-Coolify scheduled task: `node /app/scripts/sync-wallets.mjs`, container `app`,
-frequency `0 8 * * *` (server timezone), timeout 3600 seconds. Run once manually
-before enabling the schedule. The sync's response contains counts only, not member data.
+The `wallet-sync` Compose service has no public port and starts checking one minute
+after container startup, then daily (hourly retries on failures). It runs only when
+`WALLET_SYNC_SECRET` is configured. To run manually inside the app container, use
+`node /app/scripts/sync-wallets.mjs`. Responses/logs contain counts only, not member data.
