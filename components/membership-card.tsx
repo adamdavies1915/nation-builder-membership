@@ -1,15 +1,12 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useState } from "react"
 import { createPortal } from "react-dom"
 import { Bike, Loader2, Printer, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { createMembershipCard } from "@/app/actions/wallet"
 
 export function MembershipCard({ email, name, expires, membershipType, since }: { email: string; name?: string; expires?: string; membershipType?: string | null; since?: string | null }) {
-  const codeId = useId()
-  const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [url, setUrl] = useState<string | null>(null)
@@ -18,9 +15,9 @@ export function MembershipCard({ email, name, expires, membershipType, since }: 
     setBusy(true)
     setError(null)
     try {
-      const response = await createMembershipCard(email, code)
+      const response = await createMembershipCard(email)
       if ("error" in response) setError(response.error)
-      else { setUrl(response.url); setCode("") }
+      else setUrl(response.url)
     } catch {
       setError("We couldn't connect. Please try again shortly.")
     } finally { setBusy(false) }
@@ -38,16 +35,10 @@ export function MembershipCard({ email, name, expires, membershipType, since }: 
           </Button>
         </div>
       ) : (
-        <form onSubmit={event => { event.preventDefault(); void prepare() }} className="space-y-2">
-          <label htmlFor={codeId} className="block text-sm font-medium">Preview code</label>
-          <p id={`${codeId}-hint`} className="text-xs">Use the code from the organizer to try the wallet preview.</p>
-          <Input id={codeId} type="password" autoComplete="off" required maxLength={256} value={code}
-            onChange={event => setCode(event.target.value)} aria-describedby={`${codeId}-hint`} disabled={busy} />
-          <Button type="submit" disabled={busy || !code.trim()} className="bg-bike-blue text-white hover:bg-bike-blue-dark">
+        <Button type="button" onClick={() => void prepare()} disabled={busy} className="bg-bike-blue text-white hover:bg-bike-blue-dark">
             {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Wallet aria-hidden="true" />}
             {busy ? "Preparing your card…" : "Prepare wallet card"}
-          </Button>
-        </form>
+        </Button>
       )}
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
       <Button type="button" variant="outline" onClick={() => window.print()}><Printer aria-hidden="true" />Print / Save as PDF</Button>

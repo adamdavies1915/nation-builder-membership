@@ -1,16 +1,9 @@
-import { createHash, timingSafeEqual } from "node:crypto"
+import { createHash } from "node:crypto"
 import { WalletStore } from "./wallet-store"
 
 export function walletPreviewEnabled(email: string): boolean {
   const allowed = (process.env.WALLET_TEST_EMAILS || "").split(",").map(value => value.trim().toLowerCase())
-  return Boolean(process.env.WALLETWALLET_API_KEY && (process.env.WALLET_PREVIEW_CODE?.length || 0) >= 16 && allowed.includes(email.trim().toLowerCase()))
-}
-
-export function validPreviewCode(code: string): boolean {
-  const expected = process.env.WALLET_PREVIEW_CODE
-  if (!expected || expected.length < 16 || code.length > 256) return false
-  const hash = (value: string) => createHash("sha256").update(value).digest()
-  return timingSafeEqual(hash(code), hash(expected))
+  return Boolean(process.env.WALLETWALLET_API_KEY && allowed.includes(email.trim().toLowerCase()))
 }
 
 export interface WalletMember {
@@ -59,17 +52,16 @@ export function passBody(member: WalletMember) {
 
 export type PassRecord = { state: "ready"; serial: string; url: string; bodyHash: string; email: string } | { state: "pending" }
 
-export async function getWalletPass(email: string, code: string, lookup: () => Promise<any>) {
-  const unavailable = { error: "Wallet preview is not available for these details. Check your preview code or contact the organizer." }
+export async function getWalletPass(email: string, lookup: () => Promise<any>) {
+  const unavailable = { error: "Wallet preview is not available for these details. Please contact the organizer." }
   if (!walletPreviewEnabled(email)) return unavailable
   const store = new WalletStore()
   const id = createHash("sha256").update(email.trim().toLowerCase()).digest("hex")
-  // Bound code guesses and repeated upstream requests for each allowed test member.
+  // Bound repeated upstream requests for each allowed test member.
   const attemptKey = `wallet:attempts:${id}:${Math.floor(Date.now() / 600000)}`
   const attempts = await store.incr(attemptKey)
   if (attempts === 1) await store.expire(attemptKey, 660)
   if (attempts > 10) return { error: "Too many attempts. Please try again in ten minutes." }
-  if (!validPreviewCode(code)) return unavailable
   const member = await lookup()
   if (member.error || !member.found || !member.isMember) return { error: "We couldn't confirm an active membership. Check your membership again." }
   let body: ReturnType<typeof passBody>

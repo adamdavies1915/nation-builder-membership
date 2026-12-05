@@ -4,11 +4,11 @@ import { z } from "zod"
 import { checkMembership } from "./membership"
 import { getWalletPass } from "../lib/wallet"
 
-export async function createMembershipCard(email: string, code: string) {
-  const input = z.object({ email: z.string().trim().email().max(254), code: z.string().max(256) }).safeParse({ email, code })
-  if (!input.success) return { error: "Enter a valid email address and preview code." }
+export async function createMembershipCard(email: string) {
+  const input = z.object({ email: z.string().trim().email().max(254) }).safeParse({ email })
+  if (!input.success) return { error: "Enter a valid email address." }
   try {
-    return await getWalletPass(input.data.email, input.data.code, () => checkMembership(input.data.email))
+    return await getWalletPass(input.data.email, () => checkMembership(input.data.email))
   } catch {
     // Do not log member data, bearer links, API keys, or provider response bodies.
     console.error("Wallet preview request failed")

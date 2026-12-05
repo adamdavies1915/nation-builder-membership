@@ -51,17 +51,16 @@ This project is built with [Next.js](https://nextjs.org/) and [v0.dev](https://v
 ## WalletWallet preview
 
 The active-membership result includes a Wallet and print/PDF preview for explicitly
-allowed test members. It is off unless all three settings are present in `.env.local`
+allowed test members. It is off unless both settings are present in `.env.local`
 (or the deployment's server environment):
 
 - `WALLETWALLET_API_KEY`: WalletWallet API key. Never use a `NEXT_PUBLIC_` prefix.
 - `WALLET_TEST_EMAILS`: comma-separated active member emails.
-- `WALLET_PREVIEW_CODE`: private tester code, at least 16 characters.
 
 The existing NationBuilder OAuth configuration and SQLite token database must also
 work. Wallet records share `DATABASE_PATH` (default `data/tokens.db`), using a separate
 `wallet_records` table in the existing persistent Docker volume. Restart the server after changing
-configuration. Check a listed member, enter the preview code, prepare the card, then
+configuration. Check a listed member, prepare the card, then
 open **Add to Wallet**. The hosted page supports iPhone, Android, and desktop QR
 handoff. Printing uses the browser's print dialog, including Save as PDF.
 
@@ -85,8 +84,8 @@ the issued pass if one exists; do not blindly delete the database reservation an
 which can issue another pass. Definitive 400/401/403/429 rejections release reservations.
 Do not share real member install URLs publicly: they grant access to the card.
 
-This is a restricted preview, not public issuance: the shared code plus allowlist is
-for organizers/testers only. Before the party rollout, add member email verification,
+This is a restricted preview for allowlisted test emails. The email allowlist does
+not verify email ownership; anyone who knows a listed email can request its card. Before the party rollout, add member email verification,
 confirm provider plan eligibility, and test physical iPhone/Android saves.
 
 "Member since" is the earliest valid `started_at` across all recorded memberships,
