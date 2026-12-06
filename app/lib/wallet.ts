@@ -33,10 +33,11 @@ export function passBody(member: WalletMember) {
     if (Date.parse(expirationDate) <= Date.now()) throw new Error("Membership has expired")
   }
   return {
-    logoText: "Bike Easy",
     organizationName: "Bike Easy",
     description: "Bike Easy membership card",
-    colorPreset: "purple",
+    color: "#714fa0",
+    // Use the approved wordmark on both platforms; keep the native membership layout.
+    wideLogoURL: "https://membership.cargobay.dev/brand/bike-easy-purple-reversed.png",
     primaryFields: [{ label: "MEMBER", value: member.name?.trim() || "Bike Easy member" }],
     secondaryFields: [
       { label: "MEMBERSHIP", value: member.membershipType || "Active membership" },

@@ -67,8 +67,10 @@ Both URLs are derived from the stored serial, so existing cards need no migratio
 downloads do not issue new passes. **Save on another device** retains the hosted QR
 handoff. Printing uses the browser's print dialog, including Save as PDF.
 
-Only free-tier pass fields are used: text, a preset color, and membership expiration.
-No custom images or paid template features are requested. A card has no verification
+Wallet branding uses Pro features: the exact brand purple (#714fa0) and the approved
+wide wordmark. Pro or an active trial is required for issuance and branded updates.
+Account verification on December 6, 2026 reported a trial ending December 12;
+the nonprofit subscription must be activated to retain these features afterward. A card has no verification
 barcode yet. Printing is a snapshot; it does not validate later membership status.
 
 Issuance rechecks NationBuilder on the server. SQLite stores one pass per normalized
@@ -108,5 +110,5 @@ after container startup, then daily (hourly retries on failures). It runs only w
 The printed card follows the supplied June 2020 visual standards (page 31): 3½ × 2
 inches, purple logo band, original reversed logo, Montserrat labels and Georgia text,
 with a matching back. Print at actual size. The screen previews the printable front;
-Wallet uses a purple preset and native layout under the free plan. Asset provenance
+Wallet uses the exact brand purple, approved wordmark, and native layout with Pro features. Asset provenance
 and printing limitations are in `public/brand/README.md`.

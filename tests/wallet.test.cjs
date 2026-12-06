@@ -78,7 +78,8 @@ test('direct install URLs are returned on creation and reuse without extra provi
     assert.equal(result.googleUrl,'https://api.walletwallet.dev/api/passes/sample/google');
   }
   assert.equal(calls,1);
-  assert.equal(s.passBody(member).colorPreset,'purple');
-  assert.equal(s.passBody(member).color,undefined);
+  assert.equal(s.passBody(member).colorPreset,undefined);
+  assert.equal(s.passBody(member).color,'#714fa0');
+  assert.equal(s.passBody(member).wideLogoURL,'https://membership.cargobay.dev/brand/bike-easy-purple-reversed.png');
   assert.equal(s.passBody(member).logoURL,undefined);
 });

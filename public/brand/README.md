@@ -13,5 +13,5 @@ the SIL Open Font License in OFL-Montserrat.txt.
 
 Browser printing uses RGB and the printer's color conversion; this is not a CMYK
 press-ready or Avery-sheet imposition file. Print at actual size with browser page
-headers/footers disabled. WalletWallet Free uses its purple preset and system fonts;
-exact colors and logos require a paid provider plan.
+headers/footers disabled. WalletWallet uses the exact purple and this approved wordmark under Pro or an active
+trial. Wallet text uses platform fonts; custom print fonts do not transfer to Wallet.
